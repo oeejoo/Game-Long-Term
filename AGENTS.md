@@ -12,6 +12,8 @@
 
 ## 2. Pembagian Tugas Agen (Strict Separation of Concerns)
 
+Untuk menghindari konflik kode dan tabrakan modifikasi file di Unity, setiap agen wajib mematuhi batas tanggung jawab berikut:
+
 ### A. OpenCode — System Architecture, Physics, & Netcode
 Fokus pada logika inti, simulasi fisika, sinkronisasi jaringan, dan arsitektur data:
 - Fisika pergerakan kapal udara (`AirshipController`, kemudi, momentum, arus angin).
@@ -43,6 +45,7 @@ Assets/
 │   │   └── Cargo/
 │   └── Textures/
 ├── Audio/                # [Antigravity] BGM & SFX
+├── Editor/               # [Antigravity] Editor tools & scene builders (tidak ikut di-build)
 ├── Prefabs/
 │   ├── Airship/          # [Shared - Koordinasi] Prefab kapal utama & snap points
 │   ├── Cargo/            # [OpenCode] Prefab objek fisik kargo
