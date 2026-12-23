@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Camera = UnityEngine.Camera;
 using KurirKepulauan.Airship;
 
 namespace KurirKepulauan.Player
@@ -135,7 +134,7 @@ namespace KurirKepulauan.Player
             Vector3 horizontal = new Vector3(_moveInput.x, 0f, _moveInput.y);
             if (horizontal.sqrMagnitude < 0.01f) return Vector3.zero;
 
-            Camera camera = Camera.main;
+            UnityEngine.Camera camera = UnityEngine.Camera.main;
             if (camera == null)
             {
                 Vector3 fallback = transform.right * horizontal.x + transform.forward * horizontal.y;
