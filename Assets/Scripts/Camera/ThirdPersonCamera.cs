@@ -73,8 +73,7 @@ namespace KurirKepulauan.Camera
 
             if (lockCursorOnStart)
             {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
+                SetCursorLocked(true);
             }
         }
 
@@ -85,6 +84,8 @@ namespace KurirKepulauan.Camera
                 ResolveReferences();
                 if (target == null) return;
             }
+
+            HandleCursorInput();
 
             bool isPiloted = airshipController != null && airshipController.IsPiloted;
 
@@ -116,9 +117,26 @@ namespace KurirKepulauan.Camera
             }
         }
 
+        private void HandleCursorInput()
+        {
+            if (Keyboard.current == null) return;
+
+            if (Keyboard.current.escapeKey.wasPressedThisFrame)
+            {
+                SetCursorLocked(false);
+                return;
+            }
+
+            if (Cursor.lockState != CursorLockMode.Locked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                SetCursorLocked(true);
+            }
+        }
+
         private void HandleMouseOrbit()
         {
             if (Mouse.current == null) return;
+            if (Cursor.lockState != CursorLockMode.Locked) return;
 
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
             _yaw += mouseDelta.x * mouseSensitivity;
@@ -127,6 +145,12 @@ namespace KurirKepulauan.Camera
 
             _currentYaw = Mathf.SmoothDampAngle(_currentYaw, _yaw, ref _yawVelocity, rotationSmoothTime);
             _currentPitch = Mathf.SmoothDampAngle(_currentPitch, _pitch, ref _pitchVelocity, rotationSmoothTime);
+        }
+
+        private static void SetCursorLocked(bool locked)
+        {
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
         }
 
         private void UpdatePivot(bool isPiloted)

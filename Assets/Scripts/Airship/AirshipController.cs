@@ -26,6 +26,11 @@ namespace KurirKepulauan.Airship
         private void Awake()
         {
             _rb = GetComponent<Rigidbody>();
+            _rb.isKinematic = false;
+            _rb.useGravity = false;
+            _rb.interpolation = RigidbodyInterpolation.Interpolate;
+            _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            _rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
             SetupInputActions();
         }
 
@@ -86,8 +91,18 @@ namespace KurirKepulauan.Airship
 
             if (Mathf.Abs(turnInput) > 0.01f)
             {
-                _rb.AddTorque(transform.up * turnTorque * turnInput, ForceMode.Acceleration);
+                Quaternion deltaRotation = Quaternion.Euler(0f, turnInput * turnTorque * Time.fixedDeltaTime, 0f);
+                _rb.MoveRotation(_rb.rotation * deltaRotation);
             }
+
+            Vector3 angularVelocity = _rb.angularVelocity;
+            angularVelocity.x = 0f;
+            angularVelocity.z = 0f;
+            if (Mathf.Abs(turnInput) <= 0.01f)
+            {
+                angularVelocity.y = 0f;
+            }
+            _rb.angularVelocity = angularVelocity;
 
             float currentVerticalSpeed = _rb.linearVelocity.y;
             if (verticalInput > 0f && currentVerticalSpeed < maxVerticalSpeed)

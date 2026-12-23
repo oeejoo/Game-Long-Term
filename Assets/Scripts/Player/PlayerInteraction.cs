@@ -10,7 +10,7 @@ namespace KurirKepulauan.Player
     public class PlayerInteraction : MonoBehaviour
     {
         [Header("Detection Settings")]
-        [SerializeField] private float interactionRadius = 2.2f;
+        [SerializeField] private float interactionRadius = 2.5f;
         [SerializeField] private Vector3 detectionOffset = new Vector3(0f, 0.9f, 0.6f);
         [SerializeField] private LayerMask interactionMask = ~0;
 
@@ -20,9 +20,15 @@ namespace KurirKepulauan.Player
         public AirshipHelm NearestHelm { get; private set; }
         public bool IsPiloting => _activeHelm != null && _activeHelm.IsPiloted;
 
+        private void Awake()
+        {
+            if (interactionRadius < 2.5f) interactionRadius = 2.5f;
+            if (interactionMask.value == 0) interactionMask = ~0;
+        }
+
         private void Update()
         {
-            NearestHelm = FindNearestHelm();
+            NearestHelm = IsPiloting ? _activeHelm : FindNearestHelm();
 
             if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame)
             {
@@ -34,7 +40,7 @@ namespace KurirKepulauan.Player
 
         private void TryInteract()
         {
-            if (_activeHelm != null && _activeHelm.IsPiloted)
+            if (IsPiloting)
             {
                 if (_activeHelm.Interact(transform))
                 {
