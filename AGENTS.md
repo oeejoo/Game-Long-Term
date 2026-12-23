@@ -61,3 +61,11 @@ Assets/
     ├── Cargo/            # [OpenCode] Logika kargo & zona pengiriman
     ├── Camera/           # [Antigravity] Logika kamera & transisi sudut pandang
     └── UI/               # [Antigravity] Script HUD, menu, & diegetic UI
+```
+
+---
+
+## 4. Checklist Pengembangan (Fase 1 — MVP)
+- [x] Fisika dasar kapal udara & sistem moving platform (`AirshipController`, `DeckPlatformHandler`)
+- [x] Pergerakan pemain & kamera third-person (`PlayerMovement`, `ThirdPersonCamera`)
+- [x] Sistem interaksi untuk bergantian antara jalan kaki dan mengemudikan kapal (`AirshipHelm`, `PlayerInteraction`)

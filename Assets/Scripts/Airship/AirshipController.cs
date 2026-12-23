@@ -16,7 +16,7 @@ namespace KurirKepulauan.Airship
         [SerializeField] private float maxVerticalSpeed = 15f;
 
         [Header("Pilot State")]
-        [SerializeField] private bool isPiloted = true;
+        [SerializeField] private bool isPiloted = false;
 
         private Rigidbody _rb;
         private InputAction _moveAction;

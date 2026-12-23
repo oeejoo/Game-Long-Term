@@ -63,12 +63,15 @@ namespace KurirKepulauan.Player
             UpdatePilotInputState();
             _moveInput = _inputEnabled ? ReadMoveInput() : Vector2.zero;
 
-            if (_inputEnabled)
+            if (!_inputEnabled)
             {
-                HandleRotation();
+                _jumpPressed = false;
+                return;
             }
 
-            if (_jumpPressed && _controller.isGrounded)
+            HandleRotation();
+
+            if (_jumpPressed && _controller.enabled && _controller.isGrounded)
             {
                 _verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 _jumpPressed = false;
@@ -77,6 +80,12 @@ namespace KurirKepulauan.Player
 
         private void FixedUpdate()
         {
+            if (_controller == null || !_controller.enabled)
+            {
+                _verticalVelocity = Vector3.zero;
+                return;
+            }
+
             Vector3 move = GetPlatformDelta();
 
             if (_inputEnabled)
