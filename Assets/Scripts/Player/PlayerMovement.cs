@@ -95,9 +95,8 @@ namespace KurirKepulauan.Player
             if (_inputEnabled)
             {
                 float currentSpeed = _runPressed ? runSpeed : walkSpeed;
-                Vector3 forwardMove = transform.forward * _moveInput.y * currentSpeed;
-                Vector3 rightMove = transform.right * _moveInput.x * currentSpeed;
-                move = (forwardMove + rightMove) * Time.fixedDeltaTime;
+                Vector3 direction = GetMovementDirection();
+                move = direction * currentSpeed * Time.fixedDeltaTime;
             }
 
             _verticalVelocity.y += gravity * Time.fixedDeltaTime;
@@ -123,9 +122,32 @@ namespace KurirKepulauan.Player
         {
             if (_moveInput.sqrMagnitude < 0.01f) return;
 
-            Vector3 targetDirection = new Vector3(_moveInput.x, 0f, _moveInput.y).normalized;
-            Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            Vector3 direction = GetMovementDirection();
+            if (direction.sqrMagnitude < 1e-6f) return;
+
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        }
+
+        private Vector3 GetMovementDirection()
+        {
+            Vector3 horizontal = new Vector3(_moveInput.x, 0f, _moveInput.y);
+            if (horizontal.sqrMagnitude < 0.01f) return Vector3.zero;
+
+            Camera camera = Camera.main;
+            if (camera == null)
+            {
+                Vector3 fallback = transform.right * horizontal.x + transform.forward * horizontal.y;
+                fallback.y = 0f;
+                if (fallback.sqrMagnitude > 1e-6f) fallback.Normalize();
+                return fallback;
+            }
+
+            Vector3 worldDirection = camera.transform.right * horizontal.x + camera.transform.forward * horizontal.y;
+            worldDirection.y = 0f;
+            if (worldDirection.sqrMagnitude > 1e-6f) worldDirection.Normalize();
+
+            return worldDirection;
         }
 
         private void ApplyPlatformMovement()
