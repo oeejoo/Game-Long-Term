@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Camera = UnityEngine.Camera;
 using KurirKepulauan.Airship;
 
 namespace KurirKepulauan.Player
