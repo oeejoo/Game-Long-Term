@@ -16,14 +16,12 @@ namespace KurirKepulauan.Player
 
         [Header("Platform Integration")]
         [SerializeField] private DeckPlatformHandler deckPlatform;
-        [SerializeField] private Transform deckRoot;
 
         [Header("Pilot State")]
         [SerializeField] private AirshipController airship;
         [SerializeField] private bool disableInputWhilePiloting = true;
 
         private CharacterController _controller;
-        private InputAction _moveAction;
         private InputAction _jumpAction;
         private InputAction _runAction;
 
@@ -36,29 +34,19 @@ namespace KurirKepulauan.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
-            if (deckPlatform == null) deckPlatform = FindObjectOfType<DeckPlatformHandler>();
-            if (airship == null) airship = FindObjectOfType<AirshipController>();
+            if (deckPlatform == null) deckPlatform = FindFirstObjectByType<DeckPlatformHandler>();
+            if (airship == null) airship = FindFirstObjectByType<AirshipController>();
             SetupInputActions();
         }
 
         private void SetupInputActions()
         {
-            _moveAction = new InputAction("Move", InputActionType.Value);
-            _moveAction.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w")
-                .With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a")
-                .With("Right", "<Keyboard>/d");
-
             _jumpAction = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
             _runAction = new InputAction("Run", InputActionType.Button, "<Keyboard>/leftShift");
 
-            _moveAction.Enable();
             _jumpAction.Enable();
             _runAction.Enable();
 
-            _moveAction.performed += ctx => _moveInput = ctx.ReadValue<Vector2>();
-            _moveAction.canceled += ctx => _moveInput = Vector2.zero;
             _jumpAction.performed += _ => _jumpPressed = true;
             _runAction.performed += _ => _runPressed = true;
             _runAction.canceled += _ => _runPressed = false;
@@ -66,7 +54,6 @@ namespace KurirKepulauan.Player
 
         private void OnDestroy()
         {
-            _moveAction?.Dispose();
             _jumpAction?.Dispose();
             _runAction?.Dispose();
         }
@@ -74,6 +61,7 @@ namespace KurirKepulauan.Player
         private void Update()
         {
             UpdatePilotInputState();
+            _moveInput = _inputEnabled ? ReadMoveInput() : Vector2.zero;
 
             if (_inputEnabled)
             {
@@ -89,18 +77,17 @@ namespace KurirKepulauan.Player
 
         private void FixedUpdate()
         {
-            ApplyPlatformMovement();
+            Vector3 move = GetPlatformDelta();
 
-            Vector3 move = Vector3.zero;
             if (_inputEnabled)
             {
                 float currentSpeed = _runPressed ? runSpeed : walkSpeed;
                 Vector3 direction = GetMovementDirection();
-                move = direction * currentSpeed * Time.fixedDeltaTime;
+                move += direction * currentSpeed * Time.fixedDeltaTime;
             }
 
             _verticalVelocity.y += gravity * Time.fixedDeltaTime;
-            move.y = _verticalVelocity.y * Time.fixedDeltaTime;
+            move.y += _verticalVelocity.y * Time.fixedDeltaTime;
 
             _controller.Move(move);
 
@@ -108,6 +95,21 @@ namespace KurirKepulauan.Player
             {
                 _verticalVelocity.y = -2f;
             }
+        }
+
+        private Vector2 ReadMoveInput()
+        {
+            if (Keyboard.current == null) return Vector2.zero;
+
+            float x = 0f;
+            float y = 0f;
+
+            if (Keyboard.current.aKey.isPressed) x -= 1f;
+            if (Keyboard.current.dKey.isPressed) x += 1f;
+            if (Keyboard.current.wKey.isPressed) y += 1f;
+            if (Keyboard.current.sKey.isPressed) y -= 1f;
+
+            return new Vector2(x, y);
         }
 
         private void UpdatePilotInputState()
@@ -143,21 +145,29 @@ namespace KurirKepulauan.Player
                 return fallback;
             }
 
-            Vector3 worldDirection = camera.transform.right * horizontal.x + camera.transform.forward * horizontal.y;
-            worldDirection.y = 0f;
+            Vector3 camForward = camera.transform.forward;
+            camForward.y = 0f;
+            if (camForward.sqrMagnitude < 1e-6f) camForward = transform.forward;
+            camForward.Normalize();
+
+            Vector3 camRight = camera.transform.right;
+            camRight.y = 0f;
+            if (camRight.sqrMagnitude < 1e-6f) camRight = transform.right;
+            camRight.Normalize();
+
+            Vector3 worldDirection = camRight * horizontal.x + camForward * horizontal.z;
             if (worldDirection.sqrMagnitude > 1e-6f) worldDirection.Normalize();
 
             return worldDirection;
         }
 
-        private void ApplyPlatformMovement()
+        private Vector3 GetPlatformDelta()
         {
-            if (deckPlatform == null || deckRoot == null) return;
+            if (deckPlatform == null || !deckPlatform.HasDelta) return Vector3.zero;
 
-            if (deckPlatform.HasDelta)
-            {
-                deckPlatform.ApplyToPlayer(deckRoot);
-            }
+            Vector3 delta = deckPlatform.GetDeltaForPlayer(transform);
+            delta.y = 0f;
+            return delta;
         }
 
         public void SetInputEnabled(bool enabled)

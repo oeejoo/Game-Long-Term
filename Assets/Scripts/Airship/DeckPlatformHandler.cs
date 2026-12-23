@@ -13,7 +13,18 @@ namespace KurirKepulauan.Airship
         public Vector3 DeltaPosition { get; private set; }
         public Quaternion DeltaRotation { get; private set; }
 
+        public Transform DeckTransform => deckTransform;
+
         public bool HasDelta => DeltaPosition.sqrMagnitude > 1e-6f || Quaternion.Angle(DeltaRotation, Quaternion.identity) > 0.01f;
+
+        public Vector3 GetDeltaForPlayer(Transform playerTransform)
+        {
+            if (!HasDelta) return Vector3.zero;
+
+            Vector3 relativePosition = playerTransform.position - deckTransform.position;
+            Vector3 targetPosition = deckTransform.position + DeltaRotation * relativePosition + DeltaPosition;
+            return targetPosition - playerTransform.position;
+        }
 
         private void Awake()
         {
